@@ -1,0 +1,1 @@
+# lamesty-store
