@@ -82,11 +82,12 @@ export default function AdminPage() {
       setLoading(false);
       return;
     }
-    const { data } = await supabase
+    const { data, error: adminError } = await supabase
       .from("admins")
       .select("user_id")
       .eq("user_id", s.user.id)
       .maybeSingle();
+    if (adminError) setError(adminError.message);
     setIsAdmin(!!data);
     setLoading(false);
   }
@@ -109,6 +110,7 @@ export default function AdminPage() {
 
   async function logout() {
     await supabase.auth.signOut();
+    setError("");
     checkAdmin(null);
   }
 
@@ -135,6 +137,8 @@ export default function AdminPage() {
       <main className="admin">
         <h1>Lamesty Admin</h1>
         <div className="msg">This account is not allowed to manage the store.</div>
+        {error && <div className="msg">{error}</div>}
+        <p className="muted">Signed in as: {session.user.email}</p>
         <button className="btn ghost" onClick={logout}>Log out</button>
       </main>
     );
@@ -151,4 +155,4 @@ export default function AdminPage() {
       {tab === "products" ? <AdminProducts /> : <AdminBank />}
     </main>
   );
-        }
+                                         }
