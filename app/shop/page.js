@@ -11,15 +11,16 @@ export default async function Shop({ searchParams }) {
     .select("*")
     .order("sort_order");
 
+  const active = (categories || []).find((c) => c.slug === searchParams.category);
+
   let query = supabase
     .from("products")
     .select("*, product_variants(stock)")
     .order("created_at", { ascending: false });
 
-  const active = (categories || []).find((c) => c.slug === searchParams.category);
   if (active) query = query.eq("category_id", active.id);
 
-  const { data: products } = await query;
+  const { data: products, error } = await query;
 
   return (
     <main className="shop">
@@ -43,7 +44,9 @@ export default async function Shop({ searchParams }) {
         ))}
       </nav>
 
-      {(!products || products.length === 0) && (
+      {error && <p className="msg">Shop error: {error.message}</p>}
+
+      {!error && (!products || products.length === 0) && (
         <p className="muted">No products here yet. Check back soon.</p>
       )}
 
@@ -73,4 +76,4 @@ export default async function Shop({ searchParams }) {
       </div>
     </main>
   );
-}
+        }
